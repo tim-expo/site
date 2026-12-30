@@ -6,6 +6,39 @@
   var ENDPOINT = ''; // адрес обработчика заявок на рабочем сайте, например '/send.php'
   var YM_ID = null;  // номер счётчика Яндекс Метрики; при отправке заявки срабатывает цель 'lead'
 
+  // ЕДИНАЯ ФОРМА ДЛЯ ВСЕХ СТРАНИЦ: тексты, поля и контакты меняются только здесь
+  var ROOT = new URL('../', document.currentScript.src).href;
+  var FORM_HTML = `
+  <div style="max-width: 1328px; margin: 0 auto; padding: clamp(56px, 7vw, 104px) clamp(20px, 4vw, 56px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start">
+    <div style="flex: 1 1 380px; min-width: 0">
+      <h2 class="rf" style="margin: 0; font-weight: 500; font-size: clamp(34px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.03em">Есть вопрос по&nbsp;поставке?</h2>
+      <p style="margin: 24px 0 0; font-size: 18px; line-height: 1.55; max-width: 460px">Оставьте номер телефона&nbsp;— наш менеджер свяжется с&nbsp;вами и&nbsp;уточнит детали.</p>
+      <div style="margin-top: 32px"><a href="tel:+74951626600" style="display:inline-flex;align-items:center;min-height:44px;font-size: 26px; font-weight: 600">+7 495 162-66-00</a><div style="height:16px"></div><div style="display:flex;flex-wrap:wrap;gap:10px"><a href="https://t.me/Abarina_timexpo" target="_blank" rel="noopener" aria-label="Telegram" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:1px solid #FCFAF6;border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 4-9 16-2.5-6.5L3 11zM9.5 13.5 21 4"/></svg></a><a href="https://wa.me/79954635177" target="_blank" rel="noopener" aria-label="WhatsApp" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:1px solid #FCFAF6;border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8.5 8.5 0 1 1 8 18.7z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2.5-1.2-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1-1.200-2.500z"/></svg></a></div></div>
+    </div>
+    <form data-lead-form novalidate style="flex: 1 1 420px; min-width: 0; background: #FCFAF6; color: #1D1D1B; padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500"><span>Имя <span aria-hidden="true" style="color: #9E1622">*</span></span>
+        <input type="text" name="name" required autocomplete="name" placeholder="Например, Анна" style="font: inherit; font-size: 16px; font-weight: 400; padding: 14px 16px; border: 1px solid #8A949B; background: #FFFFFF; color: #1D1D1B">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500"><span>Телефон <span aria-hidden="true" style="color: #9E1622">*</span></span>
+        <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" style="font: inherit; font-size: 16px; font-weight: 400; padding: 14px 16px; border: 1px solid #8A949B; background: #FFFFFF; color: #1D1D1B">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">Комментарий
+        <textarea name="comment" rows="3" placeholder="Например: станки из Китая в Челябинск, около 5 тонн" style="font: inherit; font-size: 16px; font-weight: 400; padding: 14px 16px; border: 1px solid #8A949B; background: #FFFFFF; color: #1D1D1B; line-height: 1.5; resize: vertical"></textarea>
+      </label>
+      <label style="display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #4A5A66">
+        <input type="checkbox" name="consent" required style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #9E1622; flex: 0 0 auto">
+        <span>Даю <a href="{ROOT}contact-information/personal-data-consent/" style="color: #3E6F8E; text-decoration: underline">согласие на&nbsp;обработку персональных данных</a></span>
+      </label>
+      <button type="submit" style="font: inherit; background: #9E1622; color: #FCFAF6; font-size: 16px; font-weight: 500; padding: 17px 30px; border: 0; cursor: pointer">Жду звонка</button>
+    </form>
+  </div>
+`;
+  document.querySelectorAll('section#form').forEach(function (s) {
+    s.style.cssText = 'background:#3E6F8E;color:#FCFAF6';
+    s.innerHTML = FORM_HTML.split('{ROOT}').join(ROOT);
+    if (location.hash === '#form') s.scrollIntoView();
+  });
+
   function digits(v) { return (v || '').replace(/\D/g, ''); }
 
   // +7 (XXX) XXX-XX-XX; 8 в начале превращаем в 7
